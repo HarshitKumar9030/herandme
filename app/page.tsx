@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Loader from "./components/Loader";
 import RotatingCircles from "./components/RotatingCircles";
 import EyesSection from "./components/EyesSection";
@@ -11,6 +11,21 @@ import { motion, AnimatePresence } from "framer-motion";
 export default function Home() {
   const [hasEntered, setHasEntered] = useState(false);
   const [loading, setLoading] = useState(true);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (hasEntered && !loading && audioRef.current) {
+      audioRef.current.play().catch(e => console.log("Audio play failed(check loading state):", e));
+    }
+  }, [hasEntered, loading]);
+
+  const handleRoseInView = () => {
+    if (audioRef.current) {
+      // Only seek if we haven't already passed this point significantly, 
+      // or simply seek to 62 if that's the absolute desired effect
+      audioRef.current.currentTime = 62;
+    }
+  };
 
   return (
     <main className="min-h-screen relative overflow-hidden text-[#5a4a42]">
@@ -47,19 +62,11 @@ export default function Home() {
       {hasEntered && !loading && (
         <>
           {/* Autoplaying Audio - Started by user interaction and seeking to 1:02 */}
-          <iframe 
-             width="0" 
-             height="0" 
-             src="https://www.youtube.com/embed/-BJt4fCAtZE?autoplay=1&loop=1&playlist=-BJt4fCAtZE&start=62" 
-             title="YouTube video player"
-             frameBorder="0" 
-             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-             className="hidden"
-          ></iframe>
+          <audio ref={audioRef} src="/song.mp3" loop className="hidden" />
 
           <RotatingCircles />
           <EyesSection />
-          <RoseSection />
+          <RoseSection onInView={handleRoseInView} />
           
           {/* Cute I Love You Outro */}
           <div className="min-h-[100vh] flex flex-col items-center justify-center relative overflow-hidden">

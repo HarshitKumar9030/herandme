@@ -4,7 +4,7 @@ import { motion, Variants } from "framer-motion";
 import Image from "next/image";
 import { useRef } from "react";
 
-export default function RoseSection() {
+export default function RoseSection({ onInView }: { onInView?: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const lyrics = [
@@ -29,7 +29,12 @@ export default function RoseSection() {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden py-32 px-4 gap-12">
+    <motion.div 
+      ref={containerRef} 
+      className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden py-32 px-4 gap-12"
+      onViewportEnter={onInView}
+      viewport={{ once: true, margin: "-100px" }}
+    >
       {/* Rose Image */}
       <motion.div
         initial={{ opacity: 0, scale: 0.5, rotate: -120, filter: "blur(10px)" }}
@@ -90,6 +95,6 @@ export default function RoseSection() {
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }
